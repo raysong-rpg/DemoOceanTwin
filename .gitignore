@@ -1,7 +1,11 @@
 # Claude Code files
 .claude/
 .clinerules
-readme.md
+
+# Project specific files to ignore
+工作总结.md
+East_Ship_Sovremenny.png
+West_Ship_DDG102.png
 
 # Visual Studio 2015 user specific files
 .vs/
