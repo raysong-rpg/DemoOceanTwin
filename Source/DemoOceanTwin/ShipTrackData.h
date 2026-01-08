@@ -16,6 +16,10 @@ struct FShipTrackData : public FTableRowBase
 	GENERATED_BODY()
 
 public:
+	// Ship MMSI (Maritime Mobile Service Identity)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship Track")
+	FString MMSI;
+
 	// Time in HH:MM:SS format
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship Track")
 	FString Time;
@@ -45,7 +49,8 @@ public:
 	float Heading;
 
 	FShipTrackData()
-		: Time(TEXT(""))
+		: MMSI(TEXT(""))
+		, Time(TEXT(""))
 		, TimeInSeconds(0.0f)
 		, Latitude(0.0)
 		, Longitude(0.0)

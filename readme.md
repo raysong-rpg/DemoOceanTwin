@@ -12,7 +12,7 @@
 
 ## 🎯 功能特性
 
-### 当前功能（v1.3）
+### 当前功能（v2.0）
 
 #### 船舶轨迹回放
 
@@ -29,11 +29,24 @@
 - ✅ **即时响应移动** - 无惯性，按下立即移动，松开立即停止
 - ✅ Shift加速功能（可调速度倍率）
 - ✅ 可在编辑器中调整移动速度和加速倍率
-- ✅ WASD移动 + 鼠标视角控制
+- ✅ WASD移动 + 左键点击船舶交互
 - ✅ QE/Space/Ctrl 上下移动
 - ✅ 精确控制 - 适合微调位置和观察细节
 
-### 开发中功能（v2.0规划）
+#### 船舶交互系统 ✨ NEW
+
+- ✅ 鼠标左键单击选中船舶（已修复双击问题）
+- ✅ 右键拖拽控制相机视角旋转
+- ✅ 显示船舶详细信息（MMSI, SOG, COG, Heading, 位置, 时间）
+- ✅ 实时更新运动数据（每帧刷新）
+- ✅ 选中船舶高亮显示（Custom Depth渲染）
+- ✅ **纯C++实现UI** - 无需手动创建Widget蓝图
+- ✅ **现代游戏风格设计** - 深蓝色标题栏、彩色分组、Unicode图标
+- ✅ 信息分组（识别信息、运动参数、时空信息）
+- ✅ 关闭按钮 + 点击空白处取消选择
+- ✅ 字体大小1.2倍放大，更清晰易读
+
+### 开发中功能（v2.1规划）
 
 #### 🔥 Cesium全球坐标系统
 
@@ -41,12 +54,11 @@
 - 🔄 解决Cesium与Oceanology水体的集成问题
 - 🔄 全球范围船舶数据支持
 
-#### 🔥 船舶交互系统
+#### 🔥 相机控制增强
 
-- 🔄 鼠标点击选中船舶
-- 🔄 显示船舶详细信息（MMSI, SOG, COG, Heading等）
-- 🔄 实时更新运动数据
-- 🔄 选中船舶高亮显示
+- ✅ 右键拖拽控制视角旋转（v2.0已完成）
+- ✅ 保持左键点击用于船舶选择（v2.0已完成）
+- 🔄 相机跟随选中船舶（可选）
 
 #### 🔥 多船管理系统
 
@@ -60,22 +72,25 @@
 ```
 DemoOceanTwin/
 ├── Source/DemoOceanTwin/
-│   ├── ShipController.h/cpp         # 单船运动控制器（核心逻辑）
+│   ├── ShipController.h/cpp         # 单船运动控制器（核心逻辑 + 船舶信息获取）
 │   ├── MultiShipController.h/cpp    # 多船管理控制器（开发中，暂停）
-│   ├── ShipTrackData.h              # 船舶轨迹数据结构体
+│   ├── ShipTrackData.h              # 船舶轨迹数据结构体（含MMSI字段）
 │   ├── CustomPawn.h/cpp             # 自定义Pawn控制器（带加速功能）
-│   └── OceanGameMode.h/cpp          # 游戏模式（设置默认Pawn）
+│   ├── OceanGameMode.h/cpp          # 游戏模式（设置默认Pawn和PlayerController）
+│   ├── OceanPlayerController.h/cpp  # ✨ 玩家控制器（鼠标交互、船舶选择）
+│   └── ShipInfoWidget.h/cpp         # ✨ 船舶信息UI（纯C++实现）
 ├── Content/
 │   └── Data/
 │       ├── DT_ShipTrack.uasset              # 船舶205689000数据表格
 │       └── DT_ShipTrack_210204000.uasset    # 船舶210204000数据表格（可选）
 ├── Config/
-│   └── DefaultInput.ini             # 输入配置（Shift加速绑定）
+│   └── DefaultInput.ini             # 输入配置（鼠标点击 + Shift加速绑定）
 └── tmp/
     ├── aisdk-2025-11-18.csv         # 原始AIS数据（2.59GB）
     ├── 205689000.csv                # 处理后的船舶205689000数据（5312条）
     ├── 210204000.csv                # 处理后的船舶210204000数据（825条）
-    └── process_ship_data.py         # Python数据处理脚本
+    ├── process_ship_data.py         # Python数据处理脚本
+    └── 快速开始-船舶交互.md          # 船舶交互系统快速开始指南
 ```
 
 ## 📊 数据格式
@@ -178,6 +193,31 @@ LogTemp: Warning: Loaded 500 track points. Origin: Lat=55.299012, Lon=10.808425
 LogTemp: Warning: Ship track loaded with 500 points. Auto-starting playback.
 ```
 
+### 6. 使用船舶交互系统（v2.0新功能）
+
+**配置船舶碰撞（必须）**：
+
+1. 选择场景中的船舶Actor（找到SkeletalMesh组件）
+2. 在Details面板设置碰撞：
+   - **Collision Presets**: Custom
+   - **Collision Enabled**: Query and Physics
+   - **Object Type**: WorldDynamic
+   - **Visibility通道**: ✅ Block（必须勾选）
+
+**测试交互**：
+
+- ✅ 左键点击船舶 → 右上角显示信息面板 + 船舶高亮
+- ✅ 左键点击空白处 → 隐藏面板 + 取消高亮
+- ✅ 信息实时更新（每帧刷新）
+
+**启用船舶高亮效果（推荐）**：
+
+1. Project Settings → Rendering
+2. 搜索 "Custom Depth"
+3. ✅ 勾选 "Custom Depth-Stencil Pass"
+
+**详细文档**: 参考 `tmp/快速开始-船舶交互.md`
+
 ## 🔧 核心参数说明
 
 ### ShipController 参数
@@ -203,15 +243,17 @@ LogTemp: Warning: Ship track loaded with 500 points. Auto-starting playback.
 - **精确控制**: 按下立即达到设定速度，松开立即停止，无滑行
 - **适用场景**: 需要精确定位、微调视角、快速切换观察点
 
-#### CustomPawn 按键绑定
+#### 控制器按键绑定
 
-| 按键                       | 功能        |
-| ------------------------ | --------- |
-| **WASD** / 方向键           | 前后左右移动    |
-| **Space** / **E**        | 上升        |
-| **Ctrl** / **Q** / **C** | 下降        |
-| **鼠标移动**                 | 旋转视角      |
-| **Shift**                | 加速（速度×倍率） |
+| 按键                       | 功能            |
+| ------------------------ | ------------- |
+| **WASD** / 方向键           | 前后左右移动        |
+| **Space** / **E**        | 上升            |
+| **Ctrl** / **Q** / **C** | 下降            |
+| **Shift**                | 加速（速度×倍率）     |
+| **左键点击**                 | 选择船舶 / 取消选择  |
+| **右键拖拽**                 | 旋转相机视角       |
+| **数字键1**                 | 开始/暂停船舶轨迹播放（如已配置）|
 
 ### 运动坐标系
 
@@ -300,17 +342,20 @@ Tick: UpdateShipTransform()
 ### 关键类
 
 1. **FShipTrackData** (ShipTrackData.h)
-   
+
    - 数据结构体，继承自FTableRowBase
    - 与CSV字段一一对应
+   - v2.0新增：MMSI字段（船舶识别码）
 
 2. **AShipController** (ShipController.h/cpp)
-   
+
    - 继承自AActor
    - 负责加载数据、计算位置、更新船舶
+   - v2.0新增：GetCurrentShipInfo() - 获取当前船舶信息
+   - v2.0新增：SetSelected() - 控制船舶高亮显示
 
 3. **ACustomPawn** (CustomPawn.h/cpp)
-   
+
    - 继承自ADefaultPawn
    - **即时响应移动系统** - 超高加速度/减速度（100000），无惯性
    - Shift加速功能（按下立即加速，松开立即恢复）
@@ -318,12 +363,45 @@ Tick: UpdateShipTransform()
    - 适合精确控制和快速切换视角
 
 4. **AOceanGameMode** (OceanGameMode.h/cpp)
-   
+
    - 继承自AGameModeBase
    - 设置CustomPawn为默认Pawn类
+   - v2.0更新：设置OceanPlayerController为默认PlayerController
 
-5. **AMultiShipController** (MultiShipController.h/cpp) - 🚧 暂停开发
-   
+5. **AOceanPlayerController** (OceanPlayerController.h/cpp) - ✨ v2.0新增
+
+   - 继承自APlayerController
+   - **鼠标交互**:
+     - 左键点击船舶选择/取消选择
+     - 右键拖拽控制相机视角旋转
+     - 通过LineTrace检测船舶（Visibility通道）
+   - **输入焦点管理**:
+     - BeginPlay()自动设置输入模式，解决双击问题
+     - 右键按下时切换到GameOnly模式隐藏光标
+     - 右键松开时恢复GameAndUI模式显示光标
+   - **船舶信息UI管理**:
+     - 管理ShipInfoWidget的创建、显示和隐藏
+     - 控制船舶选中状态和高亮效果
+   - **可调参数**:
+     - CameraRotationSensitivity: 相机旋转灵敏度（默认1.0）
+
+6. **UShipInfoWidget** (ShipInfoWidget.h/cpp) - ✨ v2.0新增
+
+   - 继承自UUserWidget
+   - **纯C++实现** - RebuildWidget()中构建整个UI
+   - 使用UMG组件（Border, VerticalBox, HorizontalBox, TextBlock, Button）
+   - NativeTick()每帧自动更新船舶数据
+   - 自动定位在屏幕右上角
+   - **现代游戏风格设计**:
+     - 深蓝色标题栏，带关闭按钮
+     - 信息分组（识别信息、运动参数、时空信息）
+     - Unicode符号图标（◆、►、◉）
+     - 彩色高亮显示（MMSI黄色、速度绿色、航向橙黄、船首向橙色等）
+     - 分隔线和合理间距
+     - 字体大小1.2倍放大（26/24/19号字体）
+
+7. **AMultiShipController** (MultiShipController.h/cpp) - 🚧 暂停开发
+
    - 用于同时管理多条船舶轨迹
    - 使用 TArray<FShipConfig> 存储多船配置
    - **已知问题**: 远距离船只使用独立坐标原点会导致重叠显示
@@ -347,23 +425,25 @@ Tick: UpdateShipTransform()
   - [ ] 测试多海域船舶数据
   - [ ] 优化Cesium瓦片加载性能
 
-#### 2. 船舶交互与信息显示 【高优先级】
+#### 2. 船舶交互与信息显示 【✅ v2.0已完成】
 
 - **用户交互**:
-  - [ ] 实现船舶点击检测（鼠标点击拾取）
-  - [ ] 选中船舶高亮显示（Outline效果或Material变化）
+  - [x] 实现船舶点击检测（鼠标点击拾取）
+  - [x] 选中船舶高亮显示（Custom Depth渲染）
 - **信息面板UI**:
-  - [ ] 创建Widget UI显示船舶详细信息
-  - [ ] 显示MMSI（船舶识别码）
-  - [ ] 显示SOG（对地速度，节）
-  - [ ] 显示COG（对地航向，度）
-  - [ ] 显示Heading（船首向，度）
-  - [ ] 可选：时间、经纬度、船名、船型等
+  - [x] 创建Widget UI显示船舶详细信息
+  - [x] 显示MMSI（船舶识别码）
+  - [x] 显示SOG（对地速度，节）
+  - [x] 显示COG（对地航向，度）
+  - [x] 显示Heading（船首向，度）
+  - [x] 显示时间、经纬度
+  - [ ] 可选：船名、船型等扩展信息
 - **交互逻辑**:
-  - [ ] 点击船舶弹出信息面板
-  - [ ] 点击空白处关闭面板
-  - [ ] 实时更新船舶运动数据
-  - [ ] 可选：相机跟随选中船舶
+  - [x] 点击船舶弹出信息面板
+  - [x] 点击空白处关闭面板
+  - [x] 实时更新船舶运动数据
+  - [ ] 待完成：相机跟随选中船舶
+  - [ ] 待完成：右键拖拽控制相机旋转
 
 #### 3. 多条船舶管理系统 【高优先级】
 
@@ -391,7 +471,47 @@ Tick: UpdateShipTransform()
   - [ ] 快速定位/聚焦功能
   - [ ] 性能监控（帧率、内存、船舶数量）
 
-# 
+## ⚠️ 已知问题
+
+### 船舶高亮显示
+
+**配置要求**：
+- 需要在 Project Settings → Rendering 中启用 "Custom Depth-Stencil Pass"
+- 如果未启用，船舶选中时不会显示高亮效果（但信息面板仍正常显示）
+
+### 鼠标控制（v2.0 - ✅ 已解决）
+
+**原问题**：
+- 鼠标点击需要双击才能触发船舶选择
+- 鼠标移动无法控制相机视角旋转
+
+**解决方案（已实现）**：
+- ✅ 修复双击问题：在`AOceanPlayerController::BeginPlay()`中自动设置输入模式
+- ✅ 实现右键拖拽旋转相机视角
+- ✅ 左键单击选择船舶
+- ✅ 鼠标光标动态显示/隐藏（右键拖拽时隐藏，松开显示）
+
+---
+
+**最后更新**: 2026-01-08
+**项目状态**: ✅ v2.0已完成，v2.1规划中
+**当前版本**: v2.0（船舶交互与信息显示完成）
+**开发进度**:
+- ✅ v2.0: 船舶点击交互、信息面板UI、右键拖拽视角、双击问题修复
+- 🔄 v2.1规划: Cesium全球坐标系统、多船管理系统、相机跟随
+
+**v2.0 重要更新**:
+1. ✅ 实现船舶点击交互与信息显示（纯C++，现代游戏风格UI）
+2. ✅ 修复双击问题（自动获取输入焦点）
+3. ✅ 实现右键拖拽控制相机旋转
+4. ✅ 信息面板UI优化（1.2倍字体、彩色分组、Unicode图标）
+
+**下一阶段目标** (v2.1):
+1. 解决Cesium全球坐标与Oceanology水体的集成问题
+2. 完善多船管理系统（MultiShipController改进）
+3. 相机跟随选中船舶功能
+
+---
 
 ## 📄 许可
 

@@ -33,6 +33,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ship Playback")
 	void ResetPlayback();
 
+	// Get current ship information for display
+	UFUNCTION(BlueprintCallable, Category = "Ship Info")
+	bool GetCurrentShipInfo(FString& OutMMSI, float& OutSOG, float& OutCOG, float& OutHeading, FString& OutTime, double& OutLatitude, double& OutLongitude);
+
 	// Reference to the ship actor
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship Setup")
 	AActor* ShipActor = nullptr;
@@ -68,6 +72,14 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ship Playback")
 	int32 TotalTrackPoints = 0;
+
+	// Selection highlight
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship Selection")
+	bool bIsSelected = false;
+
+	// Set selection state and update visual feedback
+	UFUNCTION(BlueprintCallable, Category = "Ship Selection")
+	void SetSelected(bool bSelected);
 
 private:
 	// Loaded track data

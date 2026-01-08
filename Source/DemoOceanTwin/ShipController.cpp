@@ -58,6 +58,56 @@ void AShipController::ResetPlayback()
 	UE_LOG(LogTemp, Warning, TEXT("Ship playback reset"));
 }
 
+// Get current ship information for display
+bool AShipController::GetCurrentShipInfo(FString& OutMMSI, float& OutSOG, float& OutCOG, float& OutHeading, FString& OutTime, double& OutLatitude, double& OutLongitude)
+{
+	if (TrackData.Num() == 0 || CurrentTrackIndex < 0 || CurrentTrackIndex >= TrackData.Num())
+	{
+		return false;
+	}
+
+	// Get current track point data
+	const FShipTrackData& CurrentPoint = TrackData[CurrentTrackIndex];
+
+	OutMMSI = CurrentPoint.MMSI;
+	OutSOG = CurrentPoint.SOG;
+	OutCOG = CurrentPoint.COG;
+	OutHeading = CurrentPoint.Heading;
+	OutTime = CurrentPoint.Time;
+	OutLatitude = CurrentPoint.Latitude;
+	OutLongitude = CurrentPoint.Longitude;
+
+	return true;
+}
+
+// Set selection state and update visual feedback
+void AShipController::SetSelected(bool bSelected)
+{
+	bIsSelected = bSelected;
+
+	// Update ship actor's render custom depth for outline effect
+	if (ShipActor)
+	{
+		TArray<UActorComponent*> Components;
+		ShipActor->GetComponents(UPrimitiveComponent::StaticClass(), Components);
+
+		for (UActorComponent* Component : Components)
+		{
+			UPrimitiveComponent* PrimComp = Cast<UPrimitiveComponent>(Component);
+			if (PrimComp)
+			{
+				PrimComp->SetRenderCustomDepth(bSelected);
+				if (bSelected)
+				{
+					PrimComp->SetCustomDepthStencilValue(252); // Highlight color ID
+				}
+			}
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Ship selection state: %s"), bSelected ? TEXT("Selected") : TEXT("Deselected"));
+}
+
 // Load track data from data table
 void AShipController::LoadTrackData()
 {
